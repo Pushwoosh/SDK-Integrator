@@ -1,7 +1,7 @@
 #!/bin/sh
 # Pushwoosh SDK Integrator: downloads the integrator binary of this release, checks its sha256
 # against checksums.txt from the same release, then runs it with the install code.
-# Usage: curl -fsSL https://github.com/Pushwoosh/SDK-Integrator/releases/latest/download/install.sh | sh -s -- <code> [claude|cursor]
+# Usage: curl -fsSL https://github.com/Pushwoosh/SDK-Integrator/releases/latest/download/install.sh | sh -s -- <code> [claude|cursor|codex]
 # Everything runs from main on the last line: a truncated download runs nothing.
 set -eu
 

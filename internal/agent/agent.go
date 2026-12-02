@@ -7,6 +7,7 @@ import (
 	"os"
 	"os/exec"
 	"path/filepath"
+	"strings"
 )
 
 const (
@@ -20,30 +21,39 @@ const (
 func Install(name, dir, code string) (string, error) {
 	switch name {
 	case "claude":
-		return installClaude(code)
+		return installPlugin("claude", "Claude Code", [][]string{
+			{"plugin", "marketplace", "add", marketplace},
+			{"plugin", "install", plugin, "--scope", "user"},
+		}, "Restart Claude Code in your project and run: /pushwoosh:setup "+code)
+	case "codex":
+		return installPlugin("codex", "Codex", [][]string{
+			{"plugin", "marketplace", "add", marketplace},
+			{"plugin", "add", plugin},
+		}, "Start Codex in your project and ask: integrate Pushwoosh with install code "+code)
 	case "cursor":
 		return installCursor(dir, code)
 	default:
-		return "", fmt.Errorf("unknown agent %q: use claude or cursor", name)
+		return "", fmt.Errorf("unknown agent %q: use %s", name, strings.Join(Names, ", "))
 	}
 }
 
-func installClaude(code string) (string, error) {
-	if _, err := exec.LookPath("claude"); err != nil {
-		return "", fmt.Errorf("the claude CLI is not on PATH; install Claude Code first")
+// Names lists the agents Install knows, in the order the usage text shows them.
+var Names = []string{"claude", "cursor", "codex"}
+
+// installPlugin runs the agent's own plugin CLI; Codex reads the same marketplace as Claude Code.
+func installPlugin(bin, product string, steps [][]string, next string) (string, error) {
+	if _, err := exec.LookPath(bin); err != nil {
+		return "", fmt.Errorf("the %s CLI is not on PATH; install %s first", bin, product)
 	}
-	for _, args := range [][]string{
-		{"plugin", "marketplace", "add", marketplace},
-		{"plugin", "install", plugin, "--scope", "user"},
-	} {
-		cmd := exec.Command("claude", args...)
+	for _, args := range steps {
+		cmd := exec.Command(bin, args...)
 		cmd.Stdout, cmd.Stderr = os.Stdout, os.Stderr
 		if err := cmd.Run(); err != nil {
-			return "", fmt.Errorf("claude %v: %w", args, err)
+			return "", fmt.Errorf("%s %v: %w", bin, args, err)
 		}
 	}
 
-	return "Restart Claude Code in your project and run: /pushwoosh:setup " + code, nil
+	return next, nil
 }
 
 // installCursor adds the MCP server and the setup rule to the project; Cursor has no plugin CLI.

@@ -22,10 +22,14 @@ Mobile SDKs (iOS, Android, React Native, Flutter, Unity, …) are coming. Until 
 ```sh
 curl -fsSL https://github.com/Pushwoosh/SDK-Integrator/releases/latest/download/install.sh | sh -s -- <install-code> claude
 curl -fsSL https://github.com/Pushwoosh/SDK-Integrator/releases/latest/download/install.sh | sh -s -- <install-code> cursor
+curl -fsSL https://github.com/Pushwoosh/SDK-Integrator/releases/latest/download/install.sh | sh -s -- <install-code> codex
 ```
 
 - **Claude Code**: adds this repository as a plugin marketplace and installs the `pushwoosh` plugin (the `/pushwoosh:setup` skill and the Pushwoosh MCP server). Then run `/pushwoosh:setup <install-code>`.
 - **Cursor**: adds the Pushwoosh MCP server to `.cursor/mcp.json` and a `pushwoosh` rule to `.cursor/rules/`.
+- **Codex**: adds this repository as a Codex plugin marketplace and installs the same `pushwoosh` plugin (`codex plugin add`). Then start Codex in the project and ask it to integrate Pushwoosh with the install code.
+
+The agent runs this integrator itself for the stacks above and integrates by hand, with the same code, where no stack is detected.
 
 ## What it will not do
 
@@ -46,7 +50,7 @@ To pin a version, use `releases/download/vX.Y.Z/install.sh` instead of `releases
 ## Flags
 
 ```
-pushwoosh-integrator [--dry-run] [--yes] [--force] [--dir DIR] [--api URL] <install-code> [claude|cursor]
+pushwoosh-integrator [--dry-run] [--yes] [--force] [--dir DIR] [--api URL] <install-code> [claude|cursor|codex]
 pushwoosh-integrator redeem <install-code>   # print application_code and api_token as JSON
 pushwoosh-integrator verify [--timeout 15m] <install-code>   # wait for a test device, then send it a test push
 ```

@@ -34,7 +34,7 @@ func main() {
 	force := fs.Bool("force", false, "run even with uncommitted changes")
 	timeout := fs.Duration("timeout", 15*time.Minute, "how long verify waits for a test device")
 	fs.Usage = func() {
-		fmt.Fprintf(os.Stderr, "usage: pushwoosh-integrator [flags] <install-code> [claude|cursor]\n       pushwoosh-integrator redeem <install-code>\n       pushwoosh-integrator verify <install-code>\n\n")
+		fmt.Fprintf(os.Stderr, "usage: pushwoosh-integrator [flags] <install-code> [claude|cursor|codex]\n       pushwoosh-integrator redeem <install-code>\n       pushwoosh-integrator verify <install-code>\n\n")
 		fs.PrintDefaults()
 	}
 
