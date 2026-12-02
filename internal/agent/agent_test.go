@@ -55,3 +55,40 @@ func TestUnknownAgent(t *testing.T) {
 		t.Fatal("unknown agent accepted")
 	}
 }
+
+func TestPluginAgentsRunTheirOwnCLI(t *testing.T) {
+	for agent, want := range map[string]string{
+		"claude": "plugin marketplace add Pushwoosh/SDK-Integrator\nplugin install pushwoosh@pushwoosh-sdk --scope user\n",
+		"codex":  "plugin marketplace add Pushwoosh/SDK-Integrator\nplugin add pushwoosh@pushwoosh-sdk\n",
+	} {
+		bin := t.TempDir()
+		log := filepath.Join(bin, "calls")
+		script := "#!/bin/sh\necho \"$@\" >> " + log + "\n"
+		if err := os.WriteFile(filepath.Join(bin, agent), []byte(script), 0o755); err != nil {
+			t.Fatal(err)
+		}
+		t.Setenv("PATH", bin)
+
+		next, err := Install(agent, t.TempDir(), "pwi_x")
+		if err != nil {
+			t.Fatalf("%s: %v", agent, err)
+		}
+		if !strings.Contains(next, "pwi_x") {
+			t.Errorf("%s: next step %q has no install code", agent, next)
+		}
+		calls, _ := os.ReadFile(log)
+		if string(calls) != want {
+			t.Errorf("%s ran:\n%s\nwant:\n%s", agent, calls, want)
+		}
+	}
+}
+
+func TestMissingAgentCLIAndUnknownAgent(t *testing.T) {
+	t.Setenv("PATH", t.TempDir())
+	if _, err := Install("codex", t.TempDir(), "pwi_x"); err == nil || !strings.Contains(err.Error(), "install Codex first") {
+		t.Fatalf("codex without its CLI: %v", err)
+	}
+	if _, err := Install("copilot", t.TempDir(), "pwi_x"); err == nil || !strings.Contains(err.Error(), "claude, cursor, codex") {
+		t.Fatalf("unknown agent: %v", err)
+	}
+}
